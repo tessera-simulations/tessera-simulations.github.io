@@ -7,7 +7,7 @@ body_class: home
   <img class="hero-img" src="{{ '/assets/img/mosaic.jpg' | relative_url }}" alt="A mosaic of 1,024 dark matter zoom simulations, each with a different cosmology and environment" fetchpriority="high">
   <div class="wrap">
     <h1>The Tessera project</h1>
-    <p>Tessera comprises 2,048 dark-matter-only zoom resimulations, each with a different cosmology and large-scale environment. Emulators trained on the suite predict the halo and galaxy populations of gigaparsec volumes at a resolution that a single periodic box of that size cannot reach.</p>
+    <p>Tessera is a suite of zoom resimulations, designed for training emulators to predict halo and galaxy populations in gigaparsec volumes, at high fidelity, over large ranges of cosmological and astrophysical parameters. The current suite comprises 2,048 dark-matter-only simulations, combined with semi-analytic galaxy formation models and forward models for their emission.</p>
     <div class="actions">
       <a class="btn btn-primary" href="{{ '/about/' | relative_url }}">About</a>
       <a class="btn btn-ghost ext" href="https://virgo.dur.ac.uk/tessera/">Data</a>
@@ -23,7 +23,7 @@ body_class: home
     </div>
     <div class="tiles">
       <div class="tile"><div class="num">2,048</div><div class="lab">zooms completed</div></div>
-      <div class="tile"><div class="num">7</div><div class="lab">cosmological parameters varied, including w<sub>0</sub> and w<sub>a</sub></div></div>
+      <div class="tile"><div class="num">21</div><div class="lab">parameters varied, including cosmological, astrophysical and forward modelling parameters varied</div></div>
       <div class="tile"><div class="num">1.6 Gpc/h</div><div class="lab">parent box side</div></div>
       <div class="tile"><div class="num">6.5 × 10<sup>8</sup></div><div class="lab">M<sub>&#x2609;</sub>/h particle mass in the zooms, 512 times below the parent</div></div>
       <div class="tile"><div class="num">140</div><div class="lab">snapshots per zoom, from z = 23.4 to z = 0</div></div>
@@ -43,15 +43,15 @@ body_class: home
     <div class="steps">
       <div class="step">
         <img src="{{ '/assets/img/parent_render.webp' | relative_url }}" alt="Projected dark matter density of a particle-mesh parent volume" loading="lazy">
-        <div class="body"><h3>Parents</h3><p>A low-resolution particle-mesh volume is run for every point of a Sobol' sequence over cosmology. Each takes about ten minutes on one GPU and is retained only as a density field.</p></div>
+        <div class="body"><h3>Parents</h3><p>A low-resolution particle-mesh volume is run for every point of a Sobol' sequence over cosmological parameters.</p></div>
       </div>
       <div class="step">
         <img class="plot" src="{{ '/assets/img/figures/region_selection.webp' | relative_url }}" alt="A region selected in a parent, traced back to its Lagrangian patch in the initial conditions" loading="lazy">
-        <div class="body"><h3>Regions</h3><p>One sphere is selected per parent at a prescribed percentile of that parent's overdensity distribution, so that cosmology and environment are sampled jointly.</p></div>
+        <div class="body"><h3>Regions</h3><p>One region is selected per parent at a prescribed percentile of that parent's overdensity distribution, sampling cosmology and environment jointly.</p></div>
       </div>
       <div class="step">
         <img src="{{ '/assets/img/zoom_cutout.webp' | relative_url }}" alt="Dark matter in a SWIFT zoom resimulation of one region" loading="lazy">
-        <div class="body"><h3>Zooms</h3><p>Each region is resimulated with SWIFT at 512 times the mass resolution of the parent. The remainder of the box is retained at low resolution to preserve the large-scale tidal field.</p></div>
+        <div class="body"><h3>Zooms</h3><p>Each region is resimulated with SWIFT at a factor ~500 times higher mass resolution than the parent, whilst maintaining the large scale tidal field, and saving high cadence snapshot outputs.</p></div>
       </div>
       <div class="step">
         <img class="plot" src="{{ '/assets/img/figures/gsmf_suite_z0_z2.webp' | relative_url }}" alt="Galaxy stellar mass functions across the suite from the SHARK semi-analytic model" loading="lazy">
@@ -59,7 +59,7 @@ body_class: home
       </div>
       <div class="step">
         <img class="plot" src="{{ '/assets/img/figures/hmf_global_fof_z0.webp' | relative_url }}" alt="Global halo mass functions recovered by integrating the emulator over the parent overdensity distribution" loading="lazy">
-        <div class="body"><h3>Emulation</h3><p>Neural network emulators model each statistic as a function of cosmology and environment. Integrating over the overdensity distribution of the parent gives the global prediction.</p></div>
+        <div class="body"><h3>Emulation</h3><p>Neural network emulators model each statistic as a function of cosmology, astrophysics and environment. Integrating over the overdensity distribution of the parent accurately predicts the global prediction.</p></div>
       </div>
     </div>
   </div>
