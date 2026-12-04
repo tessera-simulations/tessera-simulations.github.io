@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """Export the Tessera run catalogue as JSON for the website's database viewer.
 
-Joins three sources into one row per design point:
+Joins these sources into one row per point of the Sobol' sequence:
 
-  design      v0tessera.hdf5          cosmology, percentile anchor, subgrid rows
+  suite       v0tessera.hdf5          cosmology, percentile anchor, subgrid rows
   ledger      v0tessera_regions.hdf5  region labels
   catalogue   regions.json            realised selection (overdensity, bbox, ...)
   run dirs    <zooms>/P*/R*           status inferred from artefacts on disk
-  archive     <archive>/migration_logs/status.tsv   runs copied to the Durham data archive
+  spheres     <zooms>/analysis_cache/clean_sphere/P*_R*.txt   clean-sphere tables (the masks)
+  archive     <archive>/migration_logs/status.tsv           simulation data copied to the Durham data archive
+              <archive>/migration_logs/status_galaxies.tsv  SHARK and Synthesizer output copied there
 
 and, with --environment, writes the parents' overdensity model (environment_v0tessera.hdf5, from the tessera
 repo's scripts/parent/fit_environment.py) as overdensity.json for the archive's run pop-up.
@@ -41,6 +43,7 @@ import numpy as np
 
 COSMO = ["Omega_m", "Omega_b", "h", "n_s", "sigma_8", "w_0", "w_a"]
 SWIFT_CORES = 28
+CLEAN_SPHERES = "analysis_cache/clean_sphere"   # under --zooms: one table per run, the clean-region masks
 STATUS_ORDER = ["not selected", "selected", "ics", "started", "completed",
                 "structure", "trees", "masks", "galaxies"]
 
@@ -149,11 +152,11 @@ def fof_count(path):
         return None
 
 
-def read_archive(archive):
-    """migration_logs/status.tsv -> {parent_idx: (n_files, GB)} for runs whose last copy is OK."""
+def read_archive(archive, log="status.tsv"):
+    """migration_logs/<log> -> {parent_idx: (n_files, GB)} for runs whose last copy is OK."""
     if archive is None:
         return {}
-    st = archive / "migration_logs" / "status.tsv"
+    st = archive / "migration_logs" / log
     if not st.exists():
         raise SystemExit(f"{st} not found: run on a login node that mounts the archive, or drop --archive")
     last = {}
@@ -202,7 +205,7 @@ def scan_run(d: Path, fragments):
     r["hbt"] = (d / "hbt.tar.zst").exists() or any((d / "hbt" / "139").glob("SubSnap_139.*.hdf5"))
     tr = d / "trees"
     r["trees"] = (tr / "build_trees_done").exists() or any(tr.glob("tree_*.hdf5"))
-    r["masks"] = (d / "region_masks.hdf5").is_file()
+    r["masks"] = (d.parent.parent / CLEAN_SPHERES / f"{d.parent.name}_{d.name}.txt").is_file()
     r["archived"] = (d / "shark_output.tar.zst").exists()
     layers = []
     for layer, frag in fragments:
@@ -286,7 +289,7 @@ def main():
     ap.add_argument("--environment", type=Path, default=None,
                     help="environment_<suite>.hdf5 from fit_environment.py; writes --overdensity-out for the pop-up.")
     ap.add_argument("--overdensity-out", type=Path, default=Path("overdensity.json"))
-    ap.add_argument("--limit", type=int, default=None, help="Scan only the first N design rows (testing).")
+    ap.add_argument("--limit", type=int, default=None, help="Scan only the first N points of the sequence (testing).")
     args = ap.parse_args()
 
     with h5py.File(args.suite, "r") as f:
@@ -305,6 +308,7 @@ def main():
     cat = json.loads(args.catalogue.read_text())
     realised = {int(r["parent_idx"]): r for r in cat["regions"]}
     online = read_archive(args.archive)
+    online_gal = read_archive(args.archive, "status_galaxies.tsv")
 
     mapping = read_mapping(args.mapping)
     named = [(i, c) for i, c in enumerate(mapping) if not c["name"].startswith("spare")]
@@ -314,7 +318,7 @@ def main():
     columns = [
         ("parent_idx", "int", "Parent index", "", "identity"),
         ("label", "str", "Region label", "", "identity"),
-        ("block", "int", "Design block (1024 rows)", "", "identity"),
+        ("block", "int", "Sequence block (1,024 points)", "", "identity"),
         ("status", "str", "Pipeline status", "", "status"),
         ("Omega_m", "float", "Ω_m", "", "cosmology"),
         ("Omega_b", "float", "Ω_b", "", "cosmology"),
@@ -343,13 +347,15 @@ def main():
         ("swift_done", "bool", "SWIFT finished", "", "stage"),
         ("hbt", "bool", "HBT-HERONS", "", "stage"),
         ("trees", "bool", "DHalo trees", "", "stage"),
-        ("masks", "bool", "Region masks", "", "stage"),
+        ("masks", "bool", "Clean-sphere mask", "", "stage"),
         ("n_layers", "int", "Galaxy layers available", "", "galaxies"),
         ("shark_layers", "int", "SHARK layers complete", "", "galaxies"),
         ("seds_layers", "int", "Synthesizer SED layers complete", "", "galaxies"),
         ("machine", "str", "Machine", "", "zoom"),
-        ("archive_files", "int", "Files in the Durham archive", "", "archive"),
-        ("archive_gb", "float", "Data in the Durham archive", "GB", "archive"),
+        ("archive_files", "int", "Simulation files in the archive", "", "archive"),
+        ("archive_gb", "float", "Simulation data in the archive", "GB", "archive"),
+        ("archive_galaxy_files", "int", "Galaxy files in the archive", "", "archive"),
+        ("archive_galaxy_gb", "float", "Galaxy data in the archive", "GB", "archive"),
     ] + [(n, "float", n.replace("shark_", "SHARK "), "", "galaxies") for n in gal_names]
 
     rows, layers_out, status_counts = [], {}, {}
@@ -382,6 +388,7 @@ def main():
             scan["ics"], scan["swift_done"], scan["hbt"], scan["trees"], scan["masks"],
             scan["n_layers"], scan["shark_layers"], scan["seds_layers"], scan["machine"],
             *(online.get(j) or (None, None)),
+            *(online_gal.get(j) or (None, None)),
         ] + [sig(v, 5) for v in gal_phys]
         rows.append(row)
         if scan.get("_layers"):
@@ -406,14 +413,19 @@ def main():
         "n_selected": sum(1 for j in range(N) if j in realised),
         "status_order": STATUS_ORDER,
         "status_counts": status_counts,
+        "cosmo_param_names": [str(n) for n in design_attrs.get("param_names", COSMO)],
         "cosmo_param_lo": design_attrs.get("param_lo"),
         "cosmo_param_hi": design_attrs.get("param_hi"),
         "galaxy_param_names": gal_names,
+        "galaxy_param_lo": [float(c["lo"]) for _, c in named],
+        "galaxy_param_hi": [float(c["hi"]) for _, c in named],
+        "galaxy_param_scale": [c.get("scale", "linear") for _, c in named],
         "n_galaxy_layers": len(fragments),
         "levelmax": reg_attrs.get("levelmax"),
         "radius_mpch": 31.0,
         "archive_url": args.archive_url.format(suite=args.suite_name) if args.archive else None,
         "n_archived": sum(1 for j in online if j < N),
+        "n_archived_galaxies": sum(1 for j in online_gal if j < N),
     }
     cols = [dict(name=n, type=t, label=l, unit=u, group=g) for n, t, l, u, g in columns]
     args.out.write_text(json.dumps({"meta": meta, "columns": cols, "rows": rows}, separators=(",", ":"), allow_nan=False))

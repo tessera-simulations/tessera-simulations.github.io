@@ -30,19 +30,19 @@ Tessera applies the same framework to dedicated zoom simulations, so that the re
 
 ## The pipeline
 
-### 1. A designed suite of parents
+### 1. A Sobol' sequence of parents
 
 The suite is generated from a single scrambled Sobol' sequence of 8,192 points in 38 dimensions. Seven columns set the cosmology: Ω<sub>m</sub>, Ω<sub>b</sub>, h, n<sub>s</sub>, σ<sub>8</sub> and the dynamical dark energy pair (w<sub>0</sub>, w<sub>0</sub> + w<sub>a</sub>). One column sets the overdensity percentile at which the region is selected. The remaining 30 are reserved for galaxy-formation parameters, so that the same suite can later vary cosmology and galaxy formation jointly.
 
-Because the sequence is low-discrepancy, any leading prefix is itself a balanced design. The suite can be run and released in power-of-two increments without recomputing the design or re-weighting the training set.
+Because the sequence is low-discrepancy, any leading prefix is itself a balanced suite. The suite can be run and released in power-of-two increments without recomputing the sequence or re-weighting the training set.
 
 Each parent is a (1.6 Gpc/h)³ periodic volume of 1024³ particles, evolved to z = 0 with [pmwd](https://github.com/eelregit/pmwd), a differentiable particle-mesh code written in JAX, in about ten minutes on a single GPU. A particle-mesh integrator cannot resolve haloes, but it is not required to: the parent exists only to supply the large-scale density field on which regions are selected and the Lagrangian patch that seeds the zoom. We verify against a full tree-PM run that the parents reproduce the overdensity percentiles at the selection scale to within 0.24 percentile points at all epochs.
 
-{% include figure.html src="/assets/img/figures/design_corner_cosmo.webp" alt="Corner plot of the seven-dimensional cosmological design" caption="The cosmological design. Grey shows all 8,192 rows of the Sobol' sequence; coloured points are the parents whose zoom has been started and those with completed halo catalogues. Dotted lines mark the uniform core of each prior, beyond which half-normal tails extend." %}
+{% include figure.html src="/assets/img/figures/design_corner_cosmo.webp" alt="Corner plot of the Sobol' sequence in the seven cosmological parameters" caption="The cosmological parameters. Grey shows all 8,192 rows of the Sobol' sequence; coloured points are the parents whose zoom has been started and those with completed halo catalogues. Dotted lines mark the uniform core of each prior, beyond which half-normal tails extend." %}
 
 ### 2. Region selection by rank
 
-The overdensity field of each parent is measured in spherical apertures of radius 31 Mpc/h centred on a 128³ lattice. The sphere of this radius has the same volume as a (50 Mpc/h)³ cube. Following the halo mass function emulator paper, we select on the *percentile* of the overdensity within each parent rather than on its value, which bounds the design coordinate to [0, 100] for every cosmology and cancels any monotonic bias in the particle-mesh density field.
+The overdensity field of each parent is measured in spherical apertures of radius 31 Mpc/h centred on a 128³ lattice. The sphere of this radius has the same volume as a (50 Mpc/h)³ cube. Following the halo mass function emulator paper, we select on the *percentile* of the overdensity within each parent rather than on its value, which bounds the selection coordinate to [0, 100] for every cosmology and cancels any monotonic bias in the particle-mesh density field.
 
 Each parent contributes one region, at the percentile given by its own Sobol' coordinate, so that the suite as a whole samples cosmology and environment jointly rather than on a product grid. The particles within the selected sphere, padded by 2 Mpc, are traced back to the initial conditions; if a massive halo straddles the boundary it is absorbed in full rather than rejected, which would bias against dense environments.
 
@@ -54,7 +54,7 @@ The zooms are evolved with [SWIFT](https://swift.strw.leidenuniv.nl/) using its 
 
 ### 4. Galaxies and emission
 
-The merger trees feed the [SHARK](https://github.com/ICRAR/shark) semi-analytic model, which predicts galaxy properties and full star formation histories, and [Synthesizer](https://synthesizer-project.github.io/) forward-models their emission. Because the galaxy-formation parameters are part of the same design, several SHARK realisations can be layered on each zoom to fill the full 8,192-point design from 1,024 zooms. With a physical forward model for galaxies and their emission, tracer populations such as LRGs and ELGs can be selected self-consistently.
+The merger trees feed the [SHARK](https://github.com/ICRAR/shark) semi-analytic model, which predicts galaxy properties and full star formation histories, and [Synthesizer](https://synthesizer-project.github.io/) forward-models their emission. Because the galaxy-formation parameters are part of the same sequence, several SHARK realisations can be layered on each zoom to fill the full 8,192-point sequence from 1,024 zooms. With a physical forward model for galaxies and their emission, tracer populations such as LRGs and ELGs can be selected self-consistently.
 
 ### 5. Emulation
 

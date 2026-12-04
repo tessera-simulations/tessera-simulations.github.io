@@ -9,7 +9,7 @@ permalink: /data/
     var p = new URLSearchParams(location.search), q = new URLSearchParams();
     ['q', 'status', 'view'].forEach(function (k) { if (p.get(k)) q.set(k, p.get(k)); });
     if (/^\d+$/.test(p.get('row') || '')) q.set('zoom', 'P' + ('0000' + p.get('row')).slice(-5) + '/R0000');
-    if (q.toString()) q.set('show', 'all');   // old links were over every design point
+    if (q.toString()) q.set('show', 'all');   // old links were over every point of the sequence
     var s = q.toString().replace(/%2F/g, '/');
     location.replace('https://virgo.dur.ac.uk/tessera/' + (s ? '?' + s : ''));
   })();

@@ -32,9 +32,9 @@ Then open http://localhost:4000.
 The run table lives on the Durham data archive (https://virgo.dur.ac.uk/tessera/,
 from the private `public-data-frontend` repo); the Data link in the menu goes there, and
 `data.html` forwards old `/data/?row=N` links. This repo still hosts its data, which the
-archive page reads cross-site: `assets/data/catalogue.json` (one row per design point) and
+archive page reads cross-site: `assets/data/catalogue.json` (one row per point of the sequence) and
 `assets/data/layers.json` (per-run galaxy layers). Both are generated on COSMA by
-`tools/export_catalogue.py`, which joins the suite design, the regions ledger,
+`tools/export_catalogue.py`, which joins the suite file, the regions ledger,
 `regions.json`, the files present in each zoom run directory and the Durham
 archive's copy log. To refresh, run this on a cosma7 login node that mounts
 `/mnt/dc-love2` (login7a does):

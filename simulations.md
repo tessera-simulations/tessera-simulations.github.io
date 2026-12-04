@@ -8,15 +8,15 @@ lede: The numerical specification of the Tessera suite. All zooms share these se
 
 | Quantity | Value |
 |---|---|
-| Design | 8,192 parents, scrambled Sobol' sequence in 38 dimensions |
+| Sequence | 8,192 parents, scrambled Sobol' sequence in 38 dimensions |
 | Parents run | 2,048 |
 | Zooms completed | 2,048 (the first two 1,024-point blocks) |
 | Redshift coverage | 140 outputs from z = 23.4 to z = 0; 14 retained |
 | Post-processing | FoF, HBT-HERONS, DHalo trees, SOAP, clean masks, SHARK, Synthesizer |
 
-Because the design is a low-discrepancy sequence, each completed block is a balanced suite in its own right.
+Because the Sobol' sequence is low-discrepancy, each completed block is a balanced suite in its own right.
 
-## Cosmological design
+## Cosmological parameters
 
 Seven parameters are varied. The five base parameters have uniform cores with half-normal tails of width 4 per cent of the range beyond each edge, so the prior has no hard boundary and training data do not pile up at the edges.
 
@@ -30,11 +30,11 @@ Seven parameters are varied. The five base parameters have uniform cores with ha
 | w<sub>0</sub> | −1.5 – 0.3 |
 | w<sub>0</sub> + w<sub>a</sub> | −4.0 – −0.9 |
 
-Dark energy follows the CPL equation of state w(a) = w<sub>0</sub> + w<sub>a</sub>(1 − a). Because w<sub>0</sub> and w<sub>a</sub> are strongly correlated by late-time data, the design samples the better-aligned pair (w<sub>0</sub>, w<sub>0</sub> + w<sub>a</sub>), with a hard guard at w<sub>0</sub> + w<sub>a</sub> ≤ −0.5 that keeps dark energy subdominant at the starting redshift. The realised w<sub>a</sub> spans −4.7 to 0.9. We assume a flat cosmology with massless neutrinos, and define σ<sub>8</sub> as the linear z = 0 amplitude of the CDM-plus-baryon field.
+Dark energy follows the CPL equation of state w(a) = w<sub>0</sub> + w<sub>a</sub>(1 − a). Because w<sub>0</sub> and w<sub>a</sub> are strongly correlated by late-time data, the sequence samples the better-aligned pair (w<sub>0</sub>, w<sub>0</sub> + w<sub>a</sub>), with a hard guard at w<sub>0</sub> + w<sub>a</sub> ≤ −0.5 that keeps dark energy subdominant at the starting redshift. The realised w<sub>a</sub> spans −4.7 to 0.9. We assume a flat cosmology with massless neutrinos, and define σ<sub>8</sub> as the linear z = 0 amplitude of the CDM-plus-baryon field.
 
 For each cosmology, CAMB with its PPF dark-energy model computes the z = 0 transfer function, which monofonic back-scales to z = 63 with its CPL growth solution. Each parent and its zoom share the same transfer table and the same full cosmology.
 
-{% include figure.html src="/assets/img/figures/v0tessera_params_corner_cosmo.webp" alt="Corner plot of the Sobol' design in the seven cosmological parameters" caption="The seven-dimensional cosmological design, showing the sheared w₀–wₐ plane that results from sampling in (w₀, w₀ + wₐ)." %}
+{% include figure.html src="/assets/img/figures/v0tessera_params_corner_cosmo.webp" alt="Corner plot of the Sobol' sequence in the seven cosmological parameters" caption="The Sobol' sequence in the seven cosmological parameters, showing the sheared w₀–wₐ plane that results from sampling in (w₀, w₀ + wₐ)." %}
 
 ## Parent simulations
 
@@ -95,7 +95,7 @@ The selected sphere is expanded by the pad and the parent particles within it ar
 | Subhaloes | HBT-HERONS, tracked across all 140 outputs |
 | Merger trees | DHalo |
 | Halo properties | SOAP |
-| Clean mask | voxels further than 2 Mpc from any background particle |
+| Clean mask | per snapshot, the largest sphere at least 2 Mpc/h from any background particle |
 | Galaxies | SHARK, with Synthesizer photometry |
 | Footprint | ~85 GB per zoom with all snapshots, 10–40 GB after reduction |
 
@@ -111,4 +111,4 @@ Every run, with its record and files, is listed in the [Tessera data archive](ht
 - Two halo masses are provided: the friends-of-friends mass, and the bound M<sub>200c</sub> of HBT-HERONS centrals.
 - Haloes should be counted in the selection sphere intersected with the clean mask (see [Counting volume](#counting-volume)).
 
-The pipeline that generates the design, runs the parents, selects regions, writes zoom initial conditions, submits and post-processes the zooms is a Python package with per-machine profiles. With the design file it regenerates any subset of the suite deterministically. It will be public on [GitHub]({{ site.github_org }}).
+The pipeline that generates the sequence, runs the parents, selects regions, writes zoom initial conditions, submits and post-processes the zooms is a Python package with per-machine profiles. With the sequence file it regenerates any subset of the suite deterministically. It will be public on [GitHub]({{ site.github_org }}).

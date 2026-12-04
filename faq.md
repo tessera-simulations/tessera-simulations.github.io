@@ -17,7 +17,7 @@ body_class: faq
 
 <details>
 <summary>How many cosmologies does it cover?</summary>
-<p>Every zoom has its own cosmology. The full design has 8,192 points over seven parameters, including dynamical dark energy, and 1,041 zooms are complete. Because the design is a Sobol' sequence, any leading block is itself a balanced suite.</p>
+<p>Every zoom has its own cosmology. The full Sobol' sequence has 8,192 points over seven cosmological parameters, including dynamical dark energy, and 2,048 zooms are complete. Because the sequence is low-discrepancy, any leading block is itself a balanced suite.</p>
 </details>
 
 <details>
@@ -27,7 +27,7 @@ body_class: faq
 
 <details>
 <summary>Why particle-mesh parents?</summary>
-<p>The parent exists only to supply the smoothed density field at the selection scale and the Lagrangian patch that seeds the zoom, both properties of the field on scales above 30 Mpc/h where particle-mesh and tree-PM solutions agree. A parent takes about ten minutes on one GPU, which is what makes a design of thousands affordable. We verify against a tree-PM run that the overdensity percentiles are reproduced to 0.24 percentile points at all epochs.</p>
+<p>The parent exists only to supply the smoothed density field at the selection scale and the Lagrangian patch that seeds the zoom, both properties of the field on scales above 30 Mpc/h where particle-mesh and tree-PM solutions agree. A parent takes about ten minutes on one GPU, which is what makes a sequence of thousands affordable. We verify against a tree-PM run that the overdensity percentiles are reproduced to 0.24 percentile points at all epochs.</p>
 </details>
 
 <details>
