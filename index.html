@@ -23,7 +23,7 @@ body_class: home
     </div>
     <div class="tiles">
       <div class="tile"><div class="num">2,048</div><div class="lab">zooms completed</div></div>
-      <div class="tile"><div class="num">21</div><div class="lab">parameters varied, including cosmological, astrophysical and forward modelling parameters varied</div></div>
+      <div class="tile"><div class="num">21</div><div class="lab">parameters varied, including cosmological, astrophysical and forward modelling parameters</div></div>
       <div class="tile"><div class="num">1.6 Gpc/h</div><div class="lab">parent box side</div></div>
       <div class="tile"><div class="num">6.5 × 10<sup>8</sup></div><div class="lab">M<sub>&#x2609;</sub>/h particle mass in the zooms, 512 times below the parent</div></div>
       <div class="tile"><div class="num">140</div><div class="lab">snapshots per zoom, from z = 23.4 to z = 0</div></div>
@@ -72,12 +72,13 @@ body_class: home
     </div>
     <div class="split">
       <figure class="fig">
-        <a href="{{ '/assets/img/figures/resolution_volume.webp' | relative_url }}"><img src="{{ '/assets/img/figures/resolution_volume.webp' | relative_url }}" alt="Periodic cosmological simulations since 2010 on the resolution–volume plane, with Tessera placed at the volume of a single parent and the particle mass of its zooms" loading="lazy"></a>
-        <figcaption>Cosmological simulations since 2010 on the resolution–volume plane. Tessera is placed at the volume of one parent and the particle mass of its zooms.</figcaption>
+        <a href="{{ '/assets/img/figures/resolution_volume.webp' | relative_url }}"><img src="{{ '/assets/img/figures/resolution_volume.webp' | relative_url }}" alt="Periodic cosmological simulations since 2010 on the plane of resolved halo mass and volume, with the host halo masses of LRGs, quasars and ELGs, the Euclid survey volumes, and Tessera placed at the volume of a single parent and the particle mass of its zooms" loading="lazy"></a>
+        <figcaption>Cosmological simulations since 2010 by resolved halo mass and volume. Open circles are suites of more than 200 simulations; none reaches above and to the right of the dashed line. Bands show the host haloes of LRGs, quasars and ELGs, and horizontal lines the volume of the Euclid Wide and Deep surveys. Tessera is placed at the volume of one parent and the particle mass of its zooms.</figcaption>
       </figure>
       <div>
-        <p>Wide-field surveys such as Euclid, DESI, Rubin and Roman will measure billions of galaxies over gigaparsec volumes. Interpreting their clustering requires simulations that are large enough to contain the rare haloes hosting luminous red galaxies and quasars, resolved enough to follow the lower-mass haloes hosting emission-line galaxies, and numerous enough to span cosmological and galaxy-formation parameter space.</p>
-        <p>No existing periodic suite satisfies all three requirements. Tessera instead combines many small, high-resolution regions, with the combination learned by emulation rather than simulated directly. The cost per cosmology is comparable to that of a standard-resolution Quijote box, while the resolved halo mass is three orders of magnitude lower.</p>
+        <p>Wide-field surveys such as Euclid, DESI, Rubin and Roman will measure billions of galaxies over gigaparsec volumes. Interpreting their clustering needs simulations large enough to contain the rare haloes that host luminous red galaxies and quasars, and resolved enough to follow the lower-mass haloes that host emission-line galaxies.</p>
+        <p>Modern Bayesian inference adds a third requirement. Sampling a posterior, or training a simulation-based inference pipeline, needs predictions at thousands of points spread across cosmological and galaxy-formation parameters. No existing suite is large, well resolved and broad in parameter space at once.</p>
+        <p>Tessera combines many small, high-resolution regions, and learns how they add up to a full volume by emulation. The result predicts what a high-resolution simulation of a gigaparsec volume would give, simultaneously across parameter space.</p>
         <a class="btn btn-outline" href="{{ '/about/' | relative_url }}">About the method</a>
       </div>
     </div>
