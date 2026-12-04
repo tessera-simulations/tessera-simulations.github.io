@@ -38,7 +38,7 @@ Because the sequence is low-discrepancy, any leading prefix is itself a balanced
 
 Each parent is a (1.6 Gpc/h)³ periodic volume of 1024³ particles, evolved to z = 0 with [pmwd](https://github.com/eelregit/pmwd), a differentiable particle-mesh code written in JAX, in about ten minutes on a single GPU. A particle-mesh integrator cannot resolve haloes, but it is not required to: the parent exists only to supply the large-scale density field on which regions are selected and the Lagrangian patch that seeds the zoom. We verify against a full tree-PM run that the parents reproduce the overdensity percentiles at the selection scale to within 0.24 percentile points at all epochs.
 
-{% include figure.html src="/assets/img/figures/design_corner_cosmo.webp" alt="Corner plot of the Sobol' sequence in the seven cosmological parameters" caption="The cosmological parameters. Grey shows all 8,192 rows of the Sobol' sequence; coloured points are the parents whose zoom has been started and those with completed halo catalogues. Dotted lines mark the uniform core of each prior, beyond which half-normal tails extend." %}
+{% include figure.html src="/assets/img/figures/corner_cosmo.webp" alt="Corner plot of the seven cosmological parameters of the 2,048 parents over all 8,192 points of the sequence" caption="The 2,048 parents (blue) over all 8,192 points of the Sobol' sequence (grey), with Planck 2018 ΛCDM as black stars. Dotted lines mark the uniform core of each parameter, beyond which half-normal tails extend." %}
 
 ### 2. Region selection by rank
 
@@ -70,6 +70,6 @@ The particle-mesh parents serve two purposes: to select the regions, and to supp
 
 ## Cost
 
-A parent costs about 15 core-hours including post-processing. A zoom costs around 10³ core-hours, so the 1,041 zooms completed so far represent roughly 10⁶ core-hours. A single periodic box of the same volume at the zoom resolution would need 8192³ particles per cosmology, around 9 million core-hours each; a suite of a thousand would cost 9 billion. The comparison is not like for like, since each zoom resolves only a (50 Mpc/h)³ region and the global statistics are recovered through the emulator, but it motivates the approach.
+A parent costs about 15 core-hours including post-processing. A zoom costs around 10³ core-hours, so the 2,048 zooms took 2.2 million core-hours. A single periodic box of the same volume at the zoom resolution would need 8192³ particles per cosmology, around 9 million core-hours each; a suite of a thousand would cost 9 billion. The comparison is not like for like, since each zoom resolves only a (50 Mpc/h)³ region and the global statistics are recovered through the emulator, but it motivates the approach.
 
 {% include figure.html src="/assets/img/figures/cost_ncosmo.webp" alt="Cost of simulation suites with effective volume above 1 Gpc³ against the number of cosmologies each samples" caption="Approximate cost of simulation suites with an effective volume above 1 Gpc³ against the number of cosmologies each samples, coloured by the halo mass resolved with 100 particles. Dashed lines mark constant cost per cosmology in core-hours." %}

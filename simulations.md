@@ -112,7 +112,7 @@ Selecting on the percentile rather than on δ itself keeps the target in [0, 100
 | High-resolution particles | median 3.4 × 10⁷, up to 1.3 × 10⁸ |
 | Gravity | FMM, adaptive opening (ε = 10⁻³) with θ<sub>cr</sub> = 0.7, 1024³ long-range mesh |
 | Time-step parameter | η = 0.025 |
-| Walltime | 13–67 hours on one 28-core node, median 35 |
+| Walltime | 10–106 hours on one 28-core node, median 39 |
 | Memory | 27–53 GB peak |
 
 ### Outputs
