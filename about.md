@@ -1,7 +1,7 @@
 ---
 title: About
 permalink: /about/
-lede: Tessera is a suite of zoom resimulations spanning cosmology and environment, from which global statistics are recovered by emulation rather than measured directly in a single box.
+lede: Tessera is a suite of cosmological zoom resimulations spanning cosmology, astrophysics and environment, from which global statistics are recovered by emulation rather than measured directly in a single box.
 math: true
 ---
 
@@ -11,12 +11,12 @@ The next generation of wide-field surveys will measure the properties of billion
 
 Replacing those nuisance parameters with physical models means simulating the haloes in which galaxies form, and the simulations must meet several requirements at once:
 
-- span volumes comparable to the survey footprints, tens of Gpc³ out to z ~ 2, to capture large-scale modes and the rare, massive haloes;
+- span volumes comparable to the survey footprints, tens of Gpc³ out to z ~ 2, to capture the large-scale modes and rare, massive haloes;
 - resolve the lower-mass haloes that host emission-line galaxies, and their assembly histories;
-- cover cosmological and galaxy-formation parameter space densely enough to train emulators or simulation-based inference;
-- write outputs often enough to build the merger trees that semi-analytic models need.
+- cover cosmological and galaxy-formation parameter space densely enough to train emulators or allow for modern Bayesian inference approaches;
+- write high cadence outputs to sample halo and galaxy properties throughout cosmic time, and allow merger trees to be built for running semi-analytic models.
 
-No existing suite satisfies all four. Gigaparsec N-body boxes exist for one or a few cosmologies, or for hundreds of cosmologies at particle masses above 10⁹ M<sub>☉</sub>/h. The largest hydrodynamic boxes cost around 5 × 10⁷ core-hours for a single cosmology. Quijote varies cosmology over tens of thousands of boxes but at particle masses above 10¹¹ M<sub>☉</sub>/h, and CAMELS varies cosmology and feedback over thousands of hydrodynamic runs in volumes of only (25–50 Mpc/h)³.
+No existing suite satisfies all four. Gigaparsec N-body boxes exist for one or a few cosmologies, or for a hundred or so cosmologies at particle masses above 10⁹ M<sub>☉</sub>/h. The largest hydrodynamic boxes cost around 5 × 10⁷ core-hours for a single cosmology. Suites that vary cosmology over tens of thousands of boxes are limited to particle masses above 10¹¹ M<sub>☉</sub>/h, or must be run in volumes of only (25–50 Mpc/h)³.
 
 {% include figure.html src="/assets/img/figures/resolution_volume.webp" alt="Periodic cosmological simulations since 2010 on the resolution–volume plane" caption="Periodic cosmological simulations published since 2010 on the resolution–volume plane. Purple points are dark-matter-only, orange hydrodynamic; open circles are members of the Quijote and CAMELS suites. Horizontal lines give the comoving volume of the Euclid Wide and Deep footprints. Tessera is placed at the volume of one parent and the particle mass of its zooms." %}
 
