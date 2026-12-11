@@ -1,79 +1,73 @@
 ---
 title: About
 layout: ../layouts/Page.astro
-lede: Tessera is a suite of cosmological zoom resimulations spanning cosmology, astrophysics and environment, from which global statistics are recovered by emulation rather than measured directly in a single box.
+lede: Tessera is a suite of 2,048 dark-matter-only zoom simulations, each at its own cosmology and in its own environment. Emulators trained on the zooms predict halo and galaxy statistics over gigaparsec volumes at the high fidelity and resolution of the zooms, anywhere in the range of cosmologies sampled.
 ---
 import Figure from '../components/Figure.astro';
 
-## The problem
+## Motivation
 
-The next generation of wide-field surveys will measure the properties of billions of galaxies over gigaparsec volumes. Their clustering analyses use luminous red galaxies, emission-line galaxies and quasars as tracers of the matter distribution, and interpreting them requires a model of how each population occupies dark matter haloes. Current analyses supply this through halo occupation models with no galaxy-formation physics, absorbing assembly bias and cross-correlations into nuisance parameters that inflate the uncertainties on cosmological parameters.
+*Euclid*, DESI, *Rubin* and *Roman* will between them detect billions of galaxies. Luminous red galaxies (LRGs), emission-line galaxies (ELGs) and quasars are used as tracers of the matter distribution, but each is a biased tracer whose clustering depends on how it populates dark matter haloes. This galaxy–halo connection has to be modelled before cosmology can be extracted, and since both haloes and galaxies form through non-linear processes, this modelling relies on numerical simulations.
 
-Replacing those nuisance parameters with physical models means simulating the haloes in which galaxies form, and the simulations must meet several requirements at once:
+Stage IV surveys set the requirements for these simulations. They must simulate large volumes, gigaparsecs on a side, to capture the rare, massive haloes that host LRGs and quasars. They also need sufficient resolution to model lower-mass ELG and satellite host haloes. Modern Bayesian inference approaches require predictions at many points in parameter space, typically 10²–10⁴ simulations to train emulation or simulation-based inference pipelines. Semi-analytic models add an additional requirement for high cadence outputs, to build the high fidelity merger trees they run on.
 
-- span volumes comparable to the survey footprints, tens of Gpc³ out to z ~ 2, to capture the large-scale modes and rare, massive haloes;
-- resolve the lower-mass haloes that host emission-line galaxies, and their assembly histories;
-- cover cosmological and galaxy-formation parameter space densely enough to train emulators or allow for modern Bayesian inference approaches;
-- write high cadence outputs to sample halo and galaxy properties throughout cosmic time, and allow merger trees to be built for running semi-analytic models.
+State-of-the-art cosmological hydrodynamic simulations, such as COLIBRE and IllustrisTNG, resolve the internal structure of galaxies, but in boxes a few hundred Mpc across at a single point in cosmological and astrophysical parameter space. Larger volume hydrodynamic simulations, such as FLAMINGO, reach gigaparsec volumes, but have insufficient resolution to model low-mass haloes and galaxies, and cost around 5 × 10⁷ core-hours per cosmology. The CAMELS suite varies cosmology and feedback over thousands of runs, but in boxes only around (25–50 Mpc/h)³ in volume, and at limited resolution. Current cosmological analyses therefore use phenomenological models, such as those based on halo occupation, to assign galaxies to haloes statistically. These contain no explicit galaxy-formation physics, and assembly bias, cross-correlations between tracers and their evolution with redshift all end up in nuisance parameters, which can inflate uncertainties on cosmological parameters by more than 20 per cent.
 
-No existing suite satisfies all four. Gigaparsec N-body boxes exist for one or a few cosmologies, or for a hundred or so cosmologies at particle masses above 10⁹ M<sub>☉</sub>/h. The largest hydrodynamic boxes cost around 5 × 10⁷ core-hours for a single cosmology. Suites that vary cosmology over tens of thousands of boxes are limited to particle masses above 10¹¹ M<sub>☉</sub>/h, or must be run in volumes of only (25–50 Mpc/h)³.
+Dark-matter-only suites face the same trade-off between volume, resolution and the number of cosmologies. AbacusSummit runs about a hundred cosmologies at a particle mass of 2 × 10⁹ M<sub>☉</sub>/h, while Quijote runs tens of thousands of (1 Gpc/h)³ boxes at particle masses of 10¹¹ M<sub>☉</sub>/h or more. Storage is a further limit. A single snapshot of a 4096³ box takes about 2 TB, so most large suites keep only a handful of outputs per run, too few to build merger trees.
 
-<Figure src="/assets/img/figures/resolution_volume.webp" alt="Periodic cosmological simulations since 2010 on the resolution–volume plane" caption="Periodic cosmological simulations published since 2010 on the resolution–volume plane. Purple points are dark-matter-only, orange hydrodynamic; open circles are members of the Quijote and CAMELS suites. Horizontal lines give the comoving volume of the Euclid Wide and Deep footprints. Tessera is placed at the volume of one parent and the particle mass of its zooms." />
+<Figure src="/assets/img/figures/resolution_volume.webp" alt="Periodic cosmological simulations since 2010 on the resolution–volume plane" caption="Periodic cosmological simulations published since 2010, by volume and the halo mass resolved with 100 particles. Purple points are dark-matter-only and orange hydrodynamic; open circles are suites of more than 200 simulations. Horizontal lines give the comoving volume of the <i>Euclid</i> Wide and Deep footprints over 0.85 < z < 1.85, and the bands at the top the host halo masses of LRGs, quasars and ELGs. Tessera is placed at the volume of one parent and the particle mass of its zooms." />
 
 ## Composite zooms
 
-Zoom resimulation offers a complementary approach. A region is selected from a large, low-resolution parent volume and re-run at much higher resolution, retaining the large-scale tidal field while gaining mass resolution at modest cost. When enough regions spanning a range of environments are combined with appropriate weights, the resulting composite distribution functions approximate those of the parent.
+A zoom simulation takes a region of a large, low-resolution parent volume and re-runs it at much higher resolution, whilst preserving the structure on large scales. Most zoom suites target single galaxies or haloes, but zooms can also be run for regions tens of Mpc across. If these regions are chosen by their environment in an appropriate way, and then suitably weighted, they can reproduce distribution functions of the parent for a fraction of the cost of a full periodic simulation. This approach was pioneered in the GIMIC simulations, and used in the recent FLARES suite for high-z predictions. Both these approaches used a single set of cosmological and astrophysical parameters, and selected zooms from a single parent simulation.
 
-In the [halo mass function emulator paper](https://arxiv.org/abs/2604.17981) we formalised this as an emulation problem. A neural network emulator for the halo mass function was trained on small regions drawn from the Quijote Big Sobol Sequence, conditioned on the overdensity of each region and the cosmology of its parent. Integrating the emulator over the overdensity distribution of the parent recovered the global mass function of the full (1 Gpc/h)³ box using 0.026 per cent of the simulated volume. That work was run entirely within existing periodic boxes, so the method was validated but the resolution gain that motivates it was never realised.
+In [Lovell et al. (2026)](https://arxiv.org/abs/2604.17981) we extended this composite zoom approach across cosmological parameters apce by treating it as an emulation problem. We trained an emulator for the halo mass function on (50 Mpc/h)³ sub-volumes of the Quijote Big Sobol Sequence, conditioned on the overdensity of each region and the cosmological parameters of its parent box. By integrating over the overdensity distribution, we recovered the mass function of the full (1 Gpc/h)³ box from 0.026 per cent of its volume, at any cosmology in the training range. Tessera applies this method to real zoom simulations, for a range of different distribution, scaling and correlation functions.
 
-Tessera applies the same framework to dedicated zoom simulations, so that the resolution gain is realised.
+## Building the suite
 
-## The pipeline
+<Figure src="/assets/img/figures/overview.webp" alt="Diagram of the Tessera pipeline: particle-mesh parents, region selection, SWIFT zooms, and the emulator integrated over the overdensity distribution, above a mosaic of all 2,048 zooms" caption="Each point of the design sets the cosmology θ of a (1.6 Gpc/h)³ particle-mesh parent, from which one region is selected at a given percentile of its overdensity distribution p(δ | θ). The region is resimulated with SWIFT at 512 times the mass resolution of the parent. The emulator is trained on all the zooms, evaluated across δ at any θ, and integrated against p(δ | θ) to give the global distribution function. Bottom: the dark matter density in all 2,048 zooms at z = 0." />
 
-### 1. A Sobol' sequence of parents
+### Cosmologies
 
-The suite is generated from a single scrambled Sobol' sequence of 8,192 points in 38 dimensions. Seven columns set the cosmology: Ω<sub>m</sub>, Ω<sub>b</sub>, h, n<sub>s</sub>, σ<sub>8</sub> and the dynamical dark energy pair (w<sub>0</sub>, w<sub>0</sub> + w<sub>a</sub>). One column sets the overdensity percentile at which the region is selected. The remaining 30 are reserved for galaxy-formation parameters, so that the same suite can later vary cosmology and galaxy formation jointly.
+We generate a large scrambled Sobol' sequence, each point of which sets seven cosmological parameters (Ω<sub>m</sub>, Ω<sub>b</sub>, h, n<sub>s</sub>, σ<sub>8</sub>, w<sub>0</sub> and w<sub>a</sub>) and the overdensity percentile at which the region is selected, along with the galaxy-formation parameters used for the galaxy models. Each cosmological parameter has a uniform range with short half-normal tails, which keeps the edges of the training set away from the range an analysis would use. The dark energy ranges enclose the DESI DR2 constraints on w<sub>0</sub> and w<sub>a</sub>. The ranges are listed on the [Simulations](/simulations/) page.
 
-Because the sequence is low-discrepancy, any leading prefix is itself a balanced suite. The suite can be run and released in power-of-two increments without recomputing the sequence or re-weighting the training set.
+### Parents
 
-Each parent is a (1.6 Gpc/h)³ periodic volume of 1024³ particles, evolved to z = 0 with [pmwd](https://github.com/eelregit/pmwd), a differentiable particle-mesh code written in JAX, in about ten minutes on a single GPU. A particle-mesh integrator cannot resolve haloes, but it is not required to: the parent exists only to supply the large-scale density field on which regions are selected and the Lagrangian patch that seeds the zoom. We verify against a full tree-PM run that the parents reproduce the overdensity percentiles at the selection scale to within 0.24 percentile points at all epochs.
+Each parent is a (1.6 Gpc/h)³ box of 1024³ particles with its own white-noise realisation, evolved to z = 0 with [pmwd](https://github.com/eelregit/pmwd), a differentiable particle-mesh code written in JAX. A run takes about ten minutes on one GPU. These parents supply the density field on a range of scales above 30 Mpc/h, where particle-mesh and tree-PM solutions agree.
 
-<Figure src="/assets/img/figures/corner_cosmo.webp" alt="Corner plot of the seven cosmological parameters of the 2,048 parents over all 8,192 points of the sequence" caption="The 2,048 parents (blue) over all 8,192 points of the Sobol' sequence (grey), with Planck 2018 ΛCDM as black stars. Dotted lines mark the uniform core of each parameter, beyond which half-normal tails extend." />
+### Regions
 
-### 2. Region selection by rank
+The overdensity is measured in spheres of radius 31 Mpc/h, the volume of a (50 Mpc/h)³ cube, centred on a 128³ grid. Each parent contributes one region, at the overdensity percentile given by its own point in the sequence, so the suite samples cosmology and environment together. Selecting on the percentile keeps the target between 0 and 100 for every cosmology, however broad its overdensity distribution. The particles in the selected sphere are traced back to the initial conditions.
 
-The overdensity field of each parent is measured in spherical apertures of radius 31 Mpc/h centred on a 128³ lattice. The sphere of this radius has the same volume as a (50 Mpc/h)³ cube. Following the halo mass function emulator paper, we select on the *percentile* of the overdensity within each parent rather than on its value, which bounds the selection coordinate to [0, 100] for every cosmology and cancels any monotonic bias in the particle-mesh density field.
+### Zooms
 
-Each parent contributes one region, at the percentile given by its own Sobol' coordinate, so that the suite as a whole samples cosmology and environment jointly rather than on a product grid. The particles within the selected sphere, padded by 2 Mpc, are traced back to the initial conditions; if a massive halo straddles the boundary it is absorbed in full rather than rejected, which would bias against dense environments.
+Each region is resimulated with [SWIFT](https://swift.strw.leidenuniv.nl/), using its bespoke zoom-region gravity solver, at a particle mass of 6.5 × 10⁸ M<sub>☉</sub>/h, 512 times finer resolution than the parent. The zoom takes its large-scale white noise from the parent, so it reproduces the parent's large-scale modes exactly.
 
-### 3. Zoom resimulation with SWIFT
+Each zoom writes 140 snapshots between z = 23.4 and z = 0. Haloes, subhaloes and merger trees are built from all of them, after which all but 14 snapshots are deleted. Low-resolution particles drift into the edge of every zoom, so all measurements are made within a clean sphere about its centre.
 
-Zoom initial conditions are generated with monofonic at the same starting redshift, cosmology and transfer function as the parent. The high-resolution ellipsoid is refined to an effective 8192³ grid, a particle mass of 6.5 × 10⁸ M<sub>☉</sub>/h, a factor of 512 below the parent, while the remainder of the 1.6 Gpc/h box is retained at low resolution to preserve the tidal field.
+## Emulation
 
-The zooms are evolved with [SWIFT](https://swift.strw.leidenuniv.nl/) using its new zoom-region gravity solver. Each runs on a single 28-core node in 13–67 hours, which is what makes the suite schedulable as a simple job array on ordinary facilities. Every zoom writes 140 snapshots between z = 23.4 and z = 0, with a friends-of-friends catalogue on the fly. Bound structures are identified with HBT-HERONS across all outputs and merger trees are built with the DHalo algorithm; once the trees exist, all but 14 snapshots are deleted.
-
-### 4. Galaxies and emission
-
-The merger trees feed the [SHARK](https://github.com/ICRAR/shark) semi-analytic model, which predicts galaxy properties and full star formation histories, and [Synthesizer](https://synthesizer-project.github.io/) forward-models their emission. Because the galaxy-formation parameters are part of the same sequence, several SHARK realisations can be layered on each zoom to fill the full 8,192-point sequence from 1,024 zooms. With a physical forward model for galaxies and their emission, tracer populations such as LRGs and ELGs can be selected self-consistently.
-
-### 5. Emulation
-
-For a one-point statistic Φ depending on a variable m, cosmological parameters θ and the overdensity δ of a region, we build a neural density estimator
-
-$$
-\hat\Phi(m \mid \theta, \delta) \sim \Phi(m \mid \theta, \delta) + \epsilon(m \mid \theta, \delta),
-$$
-
-and recover the global statistic by integrating over the overdensity distribution of the parent,
+Each zoom samples one environment at one cosmology. Any statistic measured in a given zoom, such as the abundance of haloes or the distribution of a halo property at fixed mass, is a noisy estimate of a region-level function Φ(m | θ, δ), where θ is the cosmology and δ the overdensity of the region. We train a neural network emulator for this function on all the zooms. The global function at any cosmology is then the integral over the overdensity distribution at that cosmology,
 
 $$
 \Phi_{\rm global}(m \mid \theta) = \int \Phi(m \mid \theta, \delta)\, p(\delta \mid \theta)\, {\rm d}\delta .
 $$
 
-The particle-mesh parents serve two purposes: to select the regions, and to supply the weights p(δ | θ) with which they are recombined, at a cost of minutes per cosmology. The emulators are described in detail in the suite paper.
+The overdensity distribution p(δ | θ) is also modelled using the outputs from the parents. The parents are therefore used both for selecting regions and for weighting them in the integral. 
+We emulate three kinds of statistic: one-point distribution functions, such as the halo mass function; Scaling relations, such as concentration against mass; and correlation functions, such as the two-point correlation functions of halo and matter.
+
+The emulators are written in JAX, so they are differentiable and can be used directly in gradient-based inference schemes.
+
+
+## Galaxies
+
+Each zoom also has eight galaxy models. The merger trees of each zoom are run through the [SHARK](https://github.com/ICRAR/shark) semi-analytic model eight times, with different galaxy-formation parameters, and [Synthesizer](https://synthesizer-project.github.io/) models the emission of the resulting galaxies. Tracer populations such as LRGs and ELGs can then be selected directly from their predicted multi-wavelength emission.
 
 ## Cost
 
-A parent costs about 15 core-hours including post-processing. A zoom costs around 10³ core-hours, so the 2,048 zooms took 2.2 million core-hours. A single periodic box of the same volume at the zoom resolution would need 8192³ particles per cosmology, around 9 million core-hours each; a suite of a thousand would cost 9 billion. The comparison is not like for like, since each zoom resolves only a (50 Mpc/h)³ region and the global statistics are recovered through the emulator, but it motivates the approach.
+A parent costs about 15 core-hours, including the region selection. A zoom costs about 10³ core-hours including halo finding and merger trees, so the whole suite of 2,048 zooms took approximately 2 × 10⁶ core-hours. This is about the same per cosmology as the standard-resolution Quijote latin hypercube, which resolves haloes three orders of magnitude more massive. AbacusSummit took about 1.1 × 10⁷ core-hours for 97 cosmologies, counting only the CPU cores of each node. Tessera samples twenty times as many cosmologies for a fifth of that cost.
 
-<Figure src="/assets/img/figures/cost_ncosmo.webp" alt="Cost of simulation suites with effective volume above 1 Gpc³ against the number of cosmologies each samples" caption="Approximate cost of simulation suites with an effective volume above 1 Gpc³ against the number of cosmologies each samples, coloured by the halo mass resolved with 100 particles. Dashed lines mark constant cost per cosmology in core-hours." />
+The comparison is not like for like. Each zoom resolves only a (50 Mpc/h)³ region, the global statistics come from the emulators instead of being measured directly, and clustering is only recovered on scales smaller than a zoom (for now..).
+
+<Figure src="/assets/img/figures/cost_ncosmo.webp" alt="Cost of simulation suites with effective volume above 1 Gpc³ against the number of cosmologies each samples" caption="Approximate cost of simulation suites with an (effective) volume above 1 Gpc³ against the number of cosmologies each samples, coloured by the halo mass resolved with 100 particles. Circles are dark-matter-only and squares hydrodynamic. Dashed lines mark constant cost per cosmology in core-hours." />
+

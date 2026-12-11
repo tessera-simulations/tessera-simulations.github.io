@@ -17,7 +17,7 @@ body_class: faq
 
 <details>
 <summary>How many cosmologies does it cover?</summary>
-<p>Every zoom has its own cosmology. The full Sobol' sequence has 8,192 points over seven cosmological parameters, including dynamical dark energy, and 2,048 zooms are complete. Because the sequence is low-discrepancy, any leading block is itself a balanced suite.</p>
+<p>Every zoom has its own cosmology, so the 2,048 zooms cover 2,048 cosmologies, spread evenly over seven parameters including dynamical dark energy.</p>
 </details>
 
 <details>
