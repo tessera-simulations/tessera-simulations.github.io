@@ -1,0 +1,9 @@
+---
+// A linked image with an optional caption, which may contain HTML (<sub> etc.)
+interface Props { src: string; alt: string; caption?: string; wide?: boolean }
+const { src, alt, caption, wide } = Astro.props;
+---
+<figure class:list={['fig', { 'fig-wide': wide }]}>
+  <a href={src}><img src={src} alt={alt} loading="lazy"></a>
+  {caption && <figcaption set:html={caption} />}
+</figure>

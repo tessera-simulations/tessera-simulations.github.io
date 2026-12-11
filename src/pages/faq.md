@@ -1,6 +1,6 @@
 ---
 title: FAQ
-permalink: /faq/
+layout: ../layouts/Page.astro
 lede: Common questions about the suite.
 body_class: faq
 ---

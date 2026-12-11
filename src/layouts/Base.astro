@@ -1,0 +1,58 @@
+---
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { SITE } from '../site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  bodyClass?: string;
+  published?: string; // ISO date, for news items
+}
+const { title, description = SITE.description, bodyClass = 'page', published } = Astro.props;
+const home = Astro.url.pathname === '/';
+const fullTitle = home ? `${SITE.title} | ${SITE.tagline}` : `${title} | ${SITE.title}`;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': published ? 'BlogPosting' : 'WebSite',
+  headline: title ?? SITE.title,
+  name: published ? undefined : SITE.title,
+  description,
+  url: canonical,
+  datePublished: published,
+};
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{fullTitle}</title>
+  <meta name="description" content={description}>
+  <link rel="canonical" href={canonical}>
+  <meta property="og:title" content={title ?? SITE.title}>
+  <meta property="og:description" content={description}>
+  <meta property="og:url" content={canonical}>
+  <meta property="og:site_name" content={SITE.title}>
+  <meta property="og:locale" content="en">
+  <meta property="og:type" content={published ? 'article' : 'website'}>
+  {published && <meta property="article:published_time" content={published}>}
+  <meta name="twitter:card" content="summary">
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/main.css">
+  <link rel="alternate" type="application/rss+xml" href={new URL('/news/feed.xml', Astro.site).href} title={SITE.title}>
+</head>
+<body class={bodyClass}>
+  <Header />
+  <main id="main">
+    <slot />
+  </main>
+  <Footer />
+  <script is:inline src="/assets/js/site.js"></script>
+</body>
+</html>

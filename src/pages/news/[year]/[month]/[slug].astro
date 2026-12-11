@@ -1,0 +1,27 @@
+---
+import { render } from 'astro:content';
+import Base from '../../../../layouts/Base.astro';
+import { getPosts } from '../../../../news';
+
+export async function getStaticPaths() {
+  const posts = await getPosts(); // newest first
+  return posts.map((p, i) => ({ params: p.params, props: { p, newer: posts[i - 1], older: posts[i + 1] } }));
+}
+const { p, newer, older } = Astro.props;
+const { Content } = await render(p.post);
+---
+<Base title={p.title} description={p.excerpt} published={p.iso}>
+  <header class="page-head">
+    <div class="wrap">
+      <p class="meta"><a href="/news/">News</a> <time datetime={p.iso}>{p.display}</time></p>
+      <h1>{p.title}</h1>
+    </div>
+  </header>
+  <div class="wrap"><article class="prose">
+    <Content />
+  </article></div>
+  <nav class="wrap post-nav">
+    {older && <a href={older.url}>Older: {older.title}</a>}
+    {newer && <a href={newer.url}>Newer: {newer.title}</a>}
+  </nav>
+</Base>

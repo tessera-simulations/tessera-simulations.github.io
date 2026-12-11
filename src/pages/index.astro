@@ -1,0 +1,106 @@
+---
+import Base from '../layouts/Base.astro';
+import { getPosts, truncate } from '../news';
+const posts = await getPosts();
+---
+<Base bodyClass="home">
+  <section class="hero">
+    <img class="hero-img" src="/assets/img/mosaic.jpg" alt="A mosaic of 1,024 dark matter zoom simulations, each with a different cosmology and environment" fetchpriority="high">
+    <div class="wrap">
+      <h1>The Tessera project</h1>
+      <p>Tessera is a suite of zoom resimulations, designed for training emulators to predict halo and galaxy populations in gigaparsec volumes, at high fidelity, over large ranges of cosmological and astrophysical parameters. The current suite comprises 2,048 dark-matter-only simulations, combined with semi-analytic galaxy formation models and forward models for their emission.</p>
+      <div class="actions">
+        <a class="btn btn-primary" href="/about/">About</a>
+        <a class="btn btn-ghost ext" href="https://virgo.dur.ac.uk/tessera/">Data</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-title">
+        <h2>Summary</h2>
+        <a href="/simulations/">Full specification</a>
+      </div>
+      <div class="tiles">
+        <div class="tile"><div class="num">2,048</div><div class="lab">zooms completed</div></div>
+        <div class="tile"><div class="num">22</div><div class="lab">parameters varied, including cosmological, astrophysical and forward modelling parameters</div></div>
+        <div class="tile"><div class="num">1.6 Gpc/h</div><div class="lab">parent box side</div></div>
+        <div class="tile"><div class="num">6.5 × 10<sup>8</sup></div><div class="lab">M<sub>&#x2609;</sub>/h particle mass in the zooms, 512 times below the parent</div></div>
+        <div class="tile"><div class="num">140</div><div class="lab">snapshots per zoom, from z = 23.4 to z = 0</div></div>
+        <div class="tile"><div class="num">10<sup>11</sup>–10<sup>15</sup></div><div class="lab">M<sub>&#x2609;</sub>/h emulated halo mass range at z = 0</div></div>
+        <div class="tile"><div class="num">2.2 million</div><div class="lab">core-hours of SWIFT for the 2,048 zooms</div></div>
+        <div class="tile"><div class="num">73 billion</div><div class="lab">high-resolution particles across the zooms</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-title">
+        <h2>Method</h2>
+        <a href="/about/">Full description</a>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <img src="/assets/img/parent_render.webp" alt="Projected dark matter density of a particle-mesh parent volume" loading="lazy">
+          <div class="body"><h3>Parents</h3><p>A low-resolution particle-mesh volume is run for every point of a Sobol' sequence over cosmological parameters.</p></div>
+        </div>
+        <div class="step">
+          <img class="plot" src="/assets/img/figures/region_pdfs.webp" alt="Overdensity distributions of 24 parents in 31 Mpc/h spheres, coloured by Omega_m, each with its selected region marked at its target percentile" loading="lazy">
+          <div class="body"><h3>Regions</h3><p>One region is selected per parent at a prescribed percentile of that parent's overdensity distribution, sampling cosmology and environment jointly.</p></div>
+        </div>
+        <div class="step">
+          <img src="/assets/img/zoom_cutout.webp" alt="Dark matter in a SWIFT zoom resimulation of one region" loading="lazy">
+          <div class="body"><h3>Zooms</h3><p>Each region is resimulated with SWIFT at a factor ~500 times higher mass resolution than the parent, whilst maintaining the large scale tidal field, and saving high cadence snapshot outputs.</p></div>
+        </div>
+        <div class="step">
+          <img class="plot" src="/assets/img/figures/galaxies_logos.webp" alt="The SHARK and Synthesizer logos" loading="lazy">
+          <div class="body"><h3>Galaxies</h3><p>Merger trees built from all 140 outputs are passed to the SHARK semi-analytic model, and Synthesizer forward-models the emission of the resulting galaxies.</p></div>
+        </div>
+        <div class="step">
+          <img class="plot" src="/assets/img/figures/hmf_global_example.webp" alt="Emulated global halo mass function at z = 0.25 for one AbacusSummit cosmology, against the AbacusSummit box and the Watson et al. (2013) fit, with the fractional difference below" loading="lazy">
+          <div class="body"><h3>Emulation</h3><p>Neural network emulators model each statistic as a function of cosmology, astrophysics and environment. Integrating over the overdensity distribution of the parent accurately predicts the global prediction.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-title">
+        <h2>Context</h2>
+      </div>
+      <div class="split">
+        <figure class="fig">
+          <a href="/assets/img/figures/resolution_volume.webp"><img src="/assets/img/figures/resolution_volume.webp" alt="Periodic cosmological simulations since 2010 on the plane of resolved halo mass and volume, with the host halo masses of LRGs, quasars and ELGs, the Euclid survey volumes, and Tessera placed at the volume of a single parent and the particle mass of its zooms" loading="lazy"></a>
+          <figcaption>Cosmological simulations since 2010 by resolved halo mass and volume. Open circles are suites of more than 200 simulations; none reaches above and to the right of the dashed line. Bands show the host haloes of LRGs, quasars and ELGs, and horizontal lines the volume of the Euclid Wide and Deep surveys. Tessera is placed at the volume of one parent and the particle mass of its zooms.</figcaption>
+        </figure>
+        <div>
+          <p>Wide-field surveys such as Euclid, DESI, Rubin and Roman will measure billions of galaxies over gigaparsec volumes. Interpreting their clustering needs simulations large enough to contain the rare haloes that host luminous red galaxies and quasars, and resolved enough to follow the lower-mass haloes that host emission-line galaxies.</p>
+          <p>Modern Bayesian inference adds a third requirement. Sampling a posterior, or training a simulation-based inference pipeline, needs predictions at thousands of points spread across cosmological and galaxy-formation parameters. No existing suite is large, well resolved and broad in parameter space at once.</p>
+          <p>Tessera combines many small, high-resolution regions, and learns how they add up to a full volume by emulation. The result predicts what a high-resolution simulation of a gigaparsec volume would give, simultaneously across parameter space.</p>
+          <a class="btn btn-outline" href="/about/">About the method</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-title">
+        <h2>News</h2>
+        <a href="/news/">All news</a>
+      </div>
+      <div class="cards">
+        {posts.slice(0, 3).map((p) => (
+          <div class="card">
+            <time datetime={p.iso}>{p.display}</time>
+            <h3><a href={p.url}>{p.title}</a></h3>
+            <p set:html={truncate(p.excerpt, 170)} />
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+</Base>

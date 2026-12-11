@@ -4,7 +4,7 @@
 
 Reads the parents' quantile tables (catalogue/percentiles/P#####_grid_percentiles.hdf5) and the run catalogue:
 
-    python3 tools/region_figure.py --percentiles $META7/catalogue/percentiles --out assets/img/figures/region_pdfs.webp
+    python3 tools/region_figure.py --percentiles $META7/catalogue/percentiles --out public/assets/img/figures/region_pdfs.webp
 """
 import argparse
 import json
@@ -34,7 +34,7 @@ def pdf(path, R):
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--percentiles", type=Path, required=True)
-    ap.add_argument("--catalogue", type=Path, default=Path(__file__).resolve().parents[1] / "assets/data/catalogue.json")
+    ap.add_argument("--catalogue", type=Path, default=Path(__file__).resolve().parents[1] / "public/assets/data/catalogue.json")
     ap.add_argument("--n", type=int, default=24, help="parents drawn")
     ap.add_argument("--out", type=Path, required=True)
     a = ap.parse_args()

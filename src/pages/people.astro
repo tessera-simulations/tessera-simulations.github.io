@@ -1,0 +1,25 @@
+---
+import Base from '../layouts/Base.astro';
+import people from '../data/people.yml';
+import { SITE } from '../site';
+---
+<Base title="People">
+  <header class="page-head">
+    <div class="wrap">
+      <h1>People</h1>
+      <p class="lede">Tessera is an international collaboration led from the University of Cambridge.</p>
+    </div>
+  </header>
+  <div class="wrap prose prose-wide">
+    <div class="people">
+      {people.core.map((p) => (
+        <div class="person">
+          <strong>{p.url ? <a href={p.url}>{p.name}</a> : p.name}</strong>
+          <span class="aff">{p.affiliation}</span>
+        </div>
+      ))}
+    </div>
+    <h2>Contact</h2>
+    <p style="max-width:46em">Requests to use the suite before the public release, to run a model on the merger trees, or to extend the sequence should be sent to <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.</p>
+  </div>
+</Base>

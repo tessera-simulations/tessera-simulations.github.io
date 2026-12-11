@@ -1,0 +1,24 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getPosts, truncate } from '../../news';
+const posts = await getPosts();
+---
+<Base title="News">
+  <header class="page-head">
+    <div class="wrap">
+      <h1>News</h1>
+      <p class="lede">Progress on the suite, releases and talks. Subscribe to the <a href="/news/feed.xml">feed</a>.</p>
+    </div>
+  </header>
+  <div class="wrap prose">
+    <ul class="news-list">
+      {posts.map((p) => (
+        <li>
+          <time datetime={p.iso}>{p.display}</time>
+          <h3><a href={p.url}>{p.title}</a></h3>
+          <p set:html={truncate(p.excerpt, 240)} />
+        </li>
+      ))}
+    </ul>
+  </div>
+</Base>

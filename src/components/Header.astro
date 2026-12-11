@@ -1,0 +1,19 @@
+---
+import nav from '../data/navigation.yml';
+const path = Astro.url.pathname;
+---
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head">
+  <div class="wrap bar">
+    <a class="brand" href="/" aria-label="Tessera home">
+      <img src="/assets/img/tessera-wordmark.png" alt="Tessera" width="160" height="80">
+    </a>
+    <button class="nav-toggle" aria-expanded="false" aria-controls="site-nav">Menu</button>
+    <nav id="site-nav" class="site-nav">
+      {nav.map((item) => {
+        const external = item.url.includes('://');
+        return <a href={item.url} class={external ? 'ext' : undefined} aria-current={!external && path.startsWith(item.url) ? 'page' : undefined}>{item.title}</a>;
+      })}
+    </nav>
+  </div>
+</header>

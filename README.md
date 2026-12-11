@@ -1,39 +1,36 @@
 # tessera-simulations.github.io
 
-Public website for the Tessera project, built with Jekyll and served by GitHub Pages.
+Public website for the Tessera project, built with [Astro](https://astro.build) and deployed to
+GitHub Pages by `.github/workflows/deploy.yml` on every push to `main`.
 
 ## Editing
 
-- Pages are Markdown or HTML files at the top level (`about.md`, `data.md`, ...).
-- News items are Markdown files in `_posts/`, named `YYYY-MM-DD-slug.md`.
-- People, publications and the navigation are YAML files in `_data/`.
-- Figures live in `assets/img/figures/`; keep them under ~1 MB each (webp, 1600 px wide).
+- Pages are in `src/pages/`: Markdown (`faq.md`, `emulators.md`), MDX where a page uses the
+  `<Figure>` component (`about.mdx`, `simulations.mdx`), or `.astro` for templated pages.
+- Maths is written `$$...$$`, inline within a sentence or display on lines of its own, and
+  rendered with KaTeX at build time.
+- News items are Markdown files in `src/content/news/`, named `YYYY-MM-DD-slug.md`; the date and
+  URL (`/news/YYYY/MM/slug/`) come from the name.
+- People, publications and the navigation are YAML files in `src/data/`; site-wide settings
+  (tagline, contact email) are in `src/site.ts`.
+- Static files are served from `public/`, so `public/assets/x` is at `/assets/x`. Figures live in
+  `public/assets/img/figures/`; keep them under ~1 MB each (webp, 1600 px wide).
 
 ## Local preview
 
-With the `github-pages` gem (matches GitHub exactly, slow to install):
-
 ```bash
-bundle install
-bundle exec jekyll serve
+npm install
+npm run dev      # http://localhost:4321
+npm run build    # static site in dist/
 ```
-
-Or with a plain user-installed jekyll (`gem install --user-install jekyll jekyll-feed jekyll-seo-tag`):
-
-```bash
-export PATH=$HOME/.local/share/gem/ruby/3.3.0/bin:$PATH
-BUNDLE_GEMFILE=Gemfile.dev jekyll serve
-```
-
-Then open http://localhost:4000.
 
 ## Run catalogue
 
 The run table lives on the Durham data archive (https://virgo.dur.ac.uk/tessera/,
 from the private `public-data-frontend` repo); the Data link in the menu goes there, and
-`data.html` forwards old `/data/?row=N` links. This repo still hosts its data, which the
-archive page reads cross-site: `assets/data/catalogue.json` (one row per point of the sequence) and
-`assets/data/layers.json` (per-run galaxy layers). Both are generated on COSMA by
+`src/pages/data.astro` forwards old `/data/?row=N` links. This repo still hosts its data, which the
+archive page reads cross-site: `public/assets/data/catalogue.json` (one row per point of the sequence) and
+`public/assets/data/layers.json` (per-run galaxy layers). Both are generated on COSMA by
 `tools/export_catalogue.py`, which joins the suite file, the regions ledger,
 `regions.json`, the files present in each zoom run directory and the Durham
 archive's copy log. To refresh, run this on a cosma7 login node that mounts
@@ -58,8 +55,8 @@ then copy the three files here and publish:
 
 ```bash
 SITE=/cosma7/data/dp004/dc-love2/data/tessera/v0tessera/site
-scp cosma7:$SITE/catalogue.json cosma7:$SITE/layers.json cosma7:$SITE/overdensity.json assets/data/
-git add assets/data && git commit -m "Update run catalogue" && git push
+scp cosma7:$SITE/catalogue.json cosma7:$SITE/layers.json cosma7:$SITE/overdensity.json public/assets/data/
+git add public/assets/data && git commit -m "Update run catalogue" && git push
 ```
 
 `--environment` also writes `$SITE/overdensity.json`, the parents' overdensity model drawn in the

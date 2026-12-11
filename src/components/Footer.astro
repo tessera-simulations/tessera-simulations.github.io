@@ -1,0 +1,28 @@
+---
+import nav from '../data/navigation.yml';
+import { SITE } from '../site';
+---
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <img src="/assets/img/tessera-wordmark.png" alt="Tessera" width="140" height="70" class="foot-mark">
+        <p>{SITE.tagline}</p>
+        <p><a href={SITE.github}>GitHub</a> · <a href={`mailto:${SITE.email}`}>Contact</a> · <a href="/news/feed.xml">News feed</a></p>
+      </div>
+      <nav class="foot-nav" aria-label="Footer">
+        {nav.map((item) => <a href={item.url}>{item.title}</a>)}
+      </nav>
+    </div>
+    <div class="partners">
+      <img src="/assets/img/logos/kicc.webp" alt="Kavli Institute for Cosmology, Cambridge" height="48">
+      <img src="/assets/img/logos/cambridge.webp" alt="University of Cambridge" height="48">
+      <img src="/assets/img/logos/oxrse.webp" alt="Oxford Research Software Engineering Group" height="44" class="badge">
+      <img src="/assets/img/logos/oxford.webp" alt="University of Oxford" height="44" class="badge">
+      <img src="/assets/img/logos/dirac.webp" alt="DiRAC" height="36">
+      <img src="/assets/img/logos/cosma.jpg" alt="COSMA" height="44" class="badge">
+      <img src="/assets/img/logos/ltu.webp" alt="Learning the Universe" height="44">
+    </div>
+    <p class="fine">Simulations run on the DiRAC COSMA facility at Durham University. &copy; {new Date().getFullYear()} the Tessera collaboration.</p>
+  </div>
+</footer>

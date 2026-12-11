@@ -1,0 +1,19 @@
+---
+// Layout for the Markdown pages in src/pages (front matter: title, lede, wide, body_class)
+import 'katex/dist/katex.min.css'; // for $$maths$$, rendered at build time
+import Base from './Base.astro';
+const { title, lede, wide, body_class } = Astro.props.frontmatter;
+---
+<Base title={title} bodyClass={body_class}>
+  <header class="page-head">
+    <div class="wrap">
+      <h1>{title}</h1>
+      {lede && <p class="lede">{lede}</p>}
+    </div>
+  </header>
+  <div class="wrap">
+    <article class:list={['prose', { 'prose-wide': wide }]}>
+      <slot />
+    </article>
+  </div>
+</Base>
