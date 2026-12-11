@@ -41,11 +41,6 @@ body_class: faq
 </details>
 
 <details>
-<summary>Which haloes should I count?</summary>
-<p>Count within the mapped 31 Mpc/h selection sphere, intersected with the clean mask. The whole clean volume of a zoom is a biased counting volume: the padding shell that survives contamination is preferentially underdense, which suppresses the mass function by up to a third at cluster masses.</p>
-</details>
-
-<details>
 <summary>When will the data be public?</summary>
 <p>The first release will accompany the suite paper, which is in preparation. Collaborators can access the catalogues now on request; see the <a href="https://virgo.dur.ac.uk/tessera/">data archive</a>.</p>
 </details>
